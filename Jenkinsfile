@@ -55,5 +55,21 @@ pipeline {
         }
       }
     }
+
+    stage('Monitoring') {
+      steps {
+        sh '''
+          for i in $(seq 1 12); do
+            curl -sf http://localhost:9090/-/ready && break || sleep 5
+          done
+          for i in $(seq 1 12); do
+            curl -sf http://localhost:3000/api/health && break || sleep 5
+          done
+          curl -sf http://localhost:9090/-/ready
+          curl -sf http://localhost:3000/api/health
+          curl -s -G http://localhost:9090/api/v1/query --data-urlencode 'query=up{job="jenkins"}'
+        '''
+      }
+    }
   }
 }
