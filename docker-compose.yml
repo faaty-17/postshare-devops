@@ -1,22 +1,22 @@
 services:
-  mysqldb:                                  # ce nom est celui de l'url JDBC (jdbc:mysql://mysqldb:3306/...)
+  mysqldb:
     image: mysql:8.0
-    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root             # identique à spring.datasource.password
-      MYSQL_DATABASE: postshare             # identique au nom de base dans l'url
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: postshare
     ports:
       - "3306:3306"
     volumes:
-      - db:/var/lib/mysql                   # les données survivent à "docker compose down"
+      - db:/var/lib/mysql
+    restart: unless-stopped
 
   app-postshare:
+    image: faatyy/postshare-backend:1.0.0
     depends_on:
-      - mysqldb                             # MySQL démarre avant l'application
-    image: faatyy/postshare-backend:1.0.0   # l'image que tu viens de construire
-    restart: on-failure                     # relance si Spring démarre avant que MySQL soit prêt
+      - mysqldb
+    restart: on-failure
     ports:
-      - "8082:8080"                         # hôte:conteneur (8080 est pris par Jenkins)
+      - "8082:8080"
     stdin_open: true
     tty: true
 
@@ -28,6 +28,28 @@ services:
     ports:
       - "4200:80"
 
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 volumes:
   db:
-  
+  prometheus_data:
+  grafana_data:
