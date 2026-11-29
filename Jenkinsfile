@@ -50,7 +50,9 @@ pipeline {
 
     stage('Docker-compose') {
       steps {
-        sh 'docker compose up -d'
+        withCredentials([string(credentialsId: 'gmail-app-password', variable: 'GF_SMTP_PASSWORD')]) {
+            sh 'docker compose up -d'
+        }
       }
     }
   }
