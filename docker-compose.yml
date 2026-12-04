@@ -60,3 +60,16 @@ volumes:
   db:
   prometheus_data:
   grafana_data:
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    ports:
+      - "8085:8080"            # 8080 est pris par Jenkins dans la VM
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    command:
+      - "--housekeeping_interval=30s"   # moins de collecte = moins de RAM
+      - "--docker_only=true"            # ne suit que les conteneurs Docker
+    restart: unless-stopped
