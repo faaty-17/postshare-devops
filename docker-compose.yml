@@ -48,7 +48,7 @@ services:
       GF_SMTP_PASSWORD: "${GF_SMTP_PASSWORD}"
       GF_SMTP_FROM_ADDRESS: "fatma.nouira@enstab.ucar.tn"
       GF_SMTP_FROM_NAME: "Alertes PostShare"
-    ports:
+     ports:
       - "3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
@@ -56,10 +56,6 @@ services:
       - prometheus
     restart: unless-stopped
 
-volumes:
-  db:
-  prometheus_data:
-  grafana_data:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     ports:
@@ -73,3 +69,8 @@ volumes:
       - "--housekeeping_interval=30s"   # moins de collecte = moins de RAM
       - "--docker_only=true"            # ne suit que les conteneurs Docker
     restart: unless-stopped
+
+volumes:
+  db:
+  prometheus_data:
+  grafana_data:
